@@ -4,8 +4,14 @@ import { google } from "googleapis";
 
 export async function GET() {
   try {
+    const credentials = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
+
+    if (!credentials) {
+      throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON is missing.");
+    }
+
     const auth = new google.auth.GoogleAuth({
-      keyFile: process.env.GOOGLE_APPLICATION_CREDENTIALS,
+      credentials: JSON.parse(credentials),
       scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"],
     });
 
@@ -20,10 +26,12 @@ export async function GET() {
     const headers = rows[0] || [];
 
     const orders = rows.slice(1).map((row) =>
-      Object.fromEntries(headers.map((header, index) => [
-        header,
-        row[index] || "",
-      ]))
+      Object.fromEntries(
+        headers.map((header, index) => [
+          header,
+          row[index] || "",
+        ])
+      )
     );
 
     return NextResponse.json(orders);
@@ -35,3 +43,4 @@ export async function GET() {
     );
   }
 }
+
