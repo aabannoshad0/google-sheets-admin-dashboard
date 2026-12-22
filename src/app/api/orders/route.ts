@@ -23,9 +23,9 @@ export async function GET() {
     });
 
     const rows = response.data.values || [];
-    const headers = rows[0] || [];
+    const headers = rows[1] || [];
 
-    const orders = rows.slice(1).map((row) =>
+    const orders = rows.slice(2).map((row) =>
       Object.fromEntries(
         headers.map((header, index) => [
           header,
